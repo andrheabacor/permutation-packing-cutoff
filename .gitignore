@@ -1,0 +1,10 @@
+# Track the research note and its independent counting program.
+/*
+!/.gitignore
+!/packing-cutoff.html
+!/verify_packing.py
+!/output/
+/output/*
+!/output/pdf/
+/output/pdf/*
+!/output/pdf/packing-cutoff.pdf
