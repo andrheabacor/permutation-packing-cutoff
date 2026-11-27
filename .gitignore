@@ -8,3 +8,11 @@
 !/output/pdf/
 /output/pdf/*
 !/output/pdf/packing-cutoff.pdf
+!/lean-toolchain
+!/lakefile.toml
+!/lake-manifest.json
+!/PackingCutoff.lean
+!/PackingCutoff/
+/PackingCutoff/*
+!/PackingCutoff/*.lean
+!/README.md

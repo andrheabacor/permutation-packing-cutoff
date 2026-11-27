@@ -1,0 +1,6 @@
+name = "packing_cutoff"
+version = "1.0.0"
+defaultTargets = ["PackingCutoff"]
+
+[[lean_lib]]
+name = "PackingCutoff"
