@@ -8,41 +8,43 @@ in increasing order of their assigned values (the inverse one-line permutation).
 The parameter n is the last pair index, so there are n + 1 pairs.
 -/
 def overlap (n : Nat) := 2 * (n + 1)
-def step (n : Nat) := overlap n + 2
-def span (n : Nat) := step n + overlap n
+def step (p n : Nat) := overlap n + p + 2
+def span (p n : Nat) := step p n + overlap n
 def first (r i : Nat) := r + 2*i
 def last (r i : Nat) := r + 2*i + 1
 def spare (n r : Nat) := r + overlap n
-def tip (n r : Nat) := spare n r + 1
+def tip (p n r : Nat) := spare n r + p + 1
 
-def extra (n g r i : Nat) : List Nat := if i = g then [spare n r] else []
-def headRun (n g r i : Nat) := first r i :: extra n g r i
+def extra (p n g r i : Nat) : List Nat :=
+  (if i = 0 then List.range' (spare n r) p else []) ++
+  (if i = g then [spare n r + p] else [])
+def headRun (p n g r i : Nat) := first r i :: extra p n g r i
 def endRun (r i : Nat) := [last r i]
 def anchors (r : Nat) := pair (first r) (last r) (fun _ => [])
 
-def color (n r a : Nat) : Side :=
-  if a < r + step n then .old else if a < r + span n then .common else .fresh
+def color (p n r a : Nat) : Side :=
+  if a < r + step p n then .old else if a < r + span p n then .common else .fresh
 
 /-- The old window's actual positions in increasing rank order. -/
-def row (n g r : Nat) :=
-  pieces (headRun n g r) (endRun r) (anchors (r+step n)) n ++
-    anchors (r+step n) n ++ [tip n r]
+def row (p n g r : Nat) :=
+  pieces (headRun p n g r) (endRun r) (anchors (r+step p n)) n ++
+    anchors (r+step p n) n ++ [tip p n r]
 
-def gap (n g : Nat) : Nat → Nat → Nat → List Nat
+def gap (p n g : Nat) : Nat → Nat → Nat → List Nat
   | 0, _, _ => []
-  | j+1, r, i => extra n g r i ++ match i with
+  | j+1, r, i => extra p n g r i ++ match i with
     | 0 => []
-    | k+1 => first (r+step n) k :: (gap n g j (r+step n) k ++ [last (r+step n) k])
+    | k+1 => first (r+step p n) k :: (gap p n g j (r+step p n) k ++ [last (r+step p n) k])
 
-def block (n g j r : Nat) := pair (first r) (last r) (gap n g j r)
-def front (n g j r : Nat) := upto (block n g j r) (n+1)
+def block (p n g j r : Nat) := pair (first r) (last r) (gap p n g j r)
+def front (p n g j r : Nat) := upto (block p n g j r) (n+1)
 
-theorem front_step (n g j r : Nat) :
-    front n g (j+1) r =
-    pieces (headRun n g r) (endRun r) (block n g j (r+step n)) n := by
+theorem front_step (p n g j r : Nat) :
+    front p n g (j+1) r =
+    pieces (headRun p n g r) (endRun r) (block p n g j (r+step p n)) n := by
   unfold front
-  have aux (i : Nat) : upto (block n g (j+1) r) (i+1) =
-      pieces (headRun n g r) (endRun r) (block n g j (r+step n)) i := by
+  have aux (i : Nat) : upto (block p n g (j+1) r) (i+1) =
+      pieces (headRun p n g r) (endRun r) (block p n g j (r+step p n)) i := by
     induction i with
     | zero => simp [upto, pieces, headRun, endRun, block, pair, gap]
     | succ i ih =>
@@ -50,17 +52,23 @@ theorem front_step (n g j r : Nat) :
       simp [pieces, headRun, endRun, block, pair, gap, List.append_assoc]
   exact aux n
 
-theorem extra_only {n g r i a : Nat} (h : a ∈ extra n g r i) : a = spare n r := by
-  simp [extra] at h
-  exact h.2
+theorem extra_bounds {p n g r i a : Nat} (h : a ∈ extra p n g r i) :
+    spare n r ≤ a ∧ a ≤ spare n r + p := by
+  rcases List.mem_append.mp h with h | h
+  · by_cases hi : i=0
+    · rw [if_pos hi] at h
+      obtain ⟨k,hk,he⟩ := List.mem_range'.mp h
+      simp at he; omega
+    · simp [hi] at h
+  · by_cases hi : i=g <;> simp_all
 
-theorem gap_lower {n g j r i a : Nat} (h : a ∈ gap n g j r i) : spare n r ≤ a := by
+theorem gap_lower {p n g j r i a : Nat} (h : a ∈ gap p n g j r i) : spare n r ≤ a := by
   induction j generalizing r i with
   | zero => simp [gap] at h
   | succ j ih =>
     rw [gap.eq_def] at h
     rcases List.mem_append.mp h with he | hm
-    · exact Nat.le_of_eq (extra_only he).symm
+    · exact (extra_bounds he).1
     · cases i with
       | zero => simp at hm
       | succ i =>
@@ -70,7 +78,7 @@ theorem gap_lower {n g j r i a : Nat} (h : a ∈ gap n g j r i) : spare n r ≤ 
         · have := ih h; unfold spare step at *; omega
         · subst a; unfold last step spare; omega
 
-theorem block_lower {n g j r i a : Nat} (h : a ∈ block n g j r i) : r ≤ a := by
+theorem block_lower {p n g j r i a : Nat} (h : a ∈ block p n g j r i) : r ≤ a := by
   simp [block, pair] at h
   rcases h with h | h | h
   · subst a; unfold first; omega
@@ -78,12 +86,12 @@ theorem block_lower {n g j r i a : Nat} (h : a ∈ block n g j r i) : r ≤ a :=
   · subst a; unfold last; omega
 
 /-- All possible tails, obtained by inserting the oldest private top in one slot. -/
-def tails (n g : Nat) : Nat → Nat → List (List Nat)
+def tails (p n g : Nat) : Nat → Nat → List (List Nat)
   | 0, _ => [[]]
-  | j+1, r => (tails n g j (r+step n)).flatMap fun t =>
-    (insertions (tip n r) t).map (block n g j (r+step n) n ++ ·)
+  | j+1, r => (tails p n g j (r+step p n)).flatMap fun t =>
+    (insertions (tip p n r) t).map (block p n g j (r+step p n) n ++ ·)
 
-theorem tail_lower {n g j r a : Nat} {t : List Nat} (ht : t ∈ tails n g j r)
+theorem tail_lower {p n g j r a : Nat} {t : List Nat} (ht : t ∈ tails p n g j r)
     (ha : a ∈ t) : spare n r ≤ a := by
   induction j generalizing r t with
   | zero => simp_all [tails]
@@ -100,40 +108,41 @@ theorem tail_lower {n g j r a : Nat} {t : List Nat} (ht : t ∈ tails n g j r)
       · have := ih hu (List.mem_append_right _ hq); unfold spare step at *; omega
 
 /-- Recursive restriction to the old window and to the remaining windows. -/
-def Packs (n g : Nat) : Nat → Nat → List Nat → Prop
-  | 0, r, w => w = front n g 0 r
-  | j+1, r, w => ∃ v, Packs n g j (r+step n) v ∧ Join (color n r) (row n g r) v w
+def Packs (p n g : Nat) : Nat → Nat → List Nat → Prop
+  | 0, r, w => w = front p n g 0 r
+  | j+1, r, w => ∃ v, Packs p n g j (r+step p n) v ∧ Join (color p n r) (row p n g r) v w
 
-theorem color_fresh {n r a : Nat} (h : spare n (r+step n) ≤ a) : color n r a = .fresh := by
+theorem color_fresh {p n r a : Nat} (h : spare n (r+step p n) ≤ a) : color p n r a = .fresh := by
   unfold spare at h
-  simp only [color, span, if_neg (show ¬a < r + step n by omega),
-    if_neg (show ¬a < r + (step n + overlap n) by omega)]
+  simp only [color, span, if_neg (show ¬a < r + step p n by omega),
+    if_neg (show ¬a < r + (step p n + overlap n) by omega)]
 
-theorem extend_iff {n g j r : Nat} {t w : List Nat} (ht : t ∈ tails n g j (r+step n)) :
-    Join (color n r) (row n g r) (front n g j (r+step n) ++ t) w ↔
-      ∃ u ∈ insertions (tip n r) t, w = front n g (j+1) r ++ (block n g j (r+step n) n ++ u) := by
-  have hH (i : Nat) (hi : i ≤ n) (a : Nat) (ha : a ∈ headRun n g r i) :
-      color n r a = .old := by
+theorem extend_iff {p n g j r : Nat} {t w : List Nat} (ht : t ∈ tails p n g j (r+step p n)) :
+    Join (color p n r) (row p n g r) (front p n g j (r+step p n) ++ t) w ↔
+      ∃ u ∈ insertions (tip p n r) t, w = front p n g (j+1) r ++ (block p n g j (r+step p n) n ++ u) := by
+  have hH (i : Nat) (hi : i ≤ n) (a : Nat) (ha : a ∈ headRun p n g r i) :
+      color p n r a = .old := by
     rcases List.mem_cons.mp ha with rfl | h
     · simp [color, first, step, overlap]; omega
-    · rw [extra_only h]; simp [color, spare, step]
+    · have hi := (extra_bounds h).2
+      unfold spare at hi; unfold color step; rw [if_pos (by omega)]
   have hC (i : Nat) (hi : i ≤ n) (a : Nat) (ha : a ∈ endRun r i) :
-      color n r a = .old := by
+      color p n r a = .old := by
     simp [endRun] at ha; subst a; simp [color, last, step, overlap]; omega
-  have hX (i : Nat) (hi : i ≤ n) : color n r (first (r+step n) i) = .common := by
+  have hX (i : Nat) (hi : i ≤ n) : color p n r (first (r+step p n) i) = .common := by
     unfold color first span overlap; rw [if_neg (by omega), if_pos (by omega)]
-  have hY (i : Nat) (hi : i ≤ n) : color n r (last (r+step n) i) = .common := by
+  have hY (i : Nat) (hi : i ≤ n) : color p n r (last (r+step p n) i) = .common := by
     unfold color last span overlap; rw [if_neg (by omega), if_pos (by omega)]
-  have hG (i : Nat) (_ : i ≤ n) (a : Nat) (ha : a ∈ gap n g j (r+step n) i) :
-      color n r a = .fresh := by
+  have hG (i : Nat) (_ : i ≤ n) (a : Nat) (ha : a ∈ gap p n g j (r+step p n) i) :
+      color p n r a = .fresh := by
     exact color_fresh (gap_lower ha)
-  have hs := stripSpine (color n r) (headRun n g r) (endRun r) (first (r+step n))
-    (last (r+step n)) (gap n g j (r+step n)) n hH hC hX hY hG [] [tip n r] t (by simp)
-  have htip : color n r (tip n r) = .old := by simp [color, tip, spare, step]; omega
-  have hf (a : Nat) (ha : a ∈ t) : color n r a = .fresh := by
+  have hs := stripSpine (color p n r) (headRun p n g r) (endRun r) (first (r+step p n))
+    (last (r+step p n)) (gap p n g j (r+step p n)) n hH hC hX hY hG [] [tip p n r] t (by simp)
+  have htip : color p n r (tip p n r) = .old := by simp [color, tip, spare, step]; omega
+  have hf (a : Nat) (ha : a ∈ t) : color p n r a = .fresh := by
     exact color_fresh (tail_lower ht ha)
-  have heq : Join (color n r) (row n g r) (front n g j (r+step n) ++ t) =
-      Pre (front n g (j+1) r ++ block n g j (r+step n) n) (Join (color n r) [tip n r] t) := by
+  have heq : Join (color p n r) (row p n g r) (front p n g j (r+step p n) ++ t) =
+      Pre (front p n g (j+1) r ++ block p n g j (r+step p n) n) (Join (color p n r) [tip p n r] t) := by
     rw [front_step]
     simpa only [row, front, anchors, block, List.append_nil] using hs
   rw [heq]
@@ -143,8 +152,8 @@ theorem extend_iff {n g j r : Nat} {t w : List Nat} (ht : t ∈ tails n g j (r+s
   · rintro ⟨u, hu, rfl⟩
     exact ⟨u, (List.append_assoc ..).symm, (join_tip htip hf).mpr hu⟩
 
-theorem packs_normal {n g j r : Nat} {w : List Nat} :
-    Packs n g j r w ↔ ∃ t ∈ tails n g j r, w = front n g j r ++ t := by
+theorem packs_normal {p n g j r : Nat} {w : List Nat} :
+    Packs p n g j r w ↔ ∃ t ∈ tails p n g j r, w = front p n g j r ++ t := by
   induction j generalizing r w with
   | zero => simp [Packs, tails]
   | succ j ih =>

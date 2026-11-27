@@ -12,6 +12,8 @@
 !/lakefile.toml
 !/lake-manifest.json
 !/PackingCutoff.lean
+!/Audit.lean
+!/Replay.lean
 !/PackingCutoff/
 /PackingCutoff/*
 !/PackingCutoff/*.lean

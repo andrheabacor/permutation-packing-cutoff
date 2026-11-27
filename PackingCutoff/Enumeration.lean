@@ -83,13 +83,13 @@ theorem nodup_permutations {l : List Nat} (h : l.Nodup) : (permutations l).Nodup
     · intro u hu v hv z h₁ h₂
       exact (delete_inserted (clean u hu) h₁).symm.trans (delete_inserted (clean v hv) h₂)
 
-theorem nodup_tails (n g j r : Nat) : (tails n g j r).Nodup := by
+theorem nodup_tails (p n g j r : Nat) : (tails p n g j r).Nodup := by
   induction j generalizing r with
   | zero => simp [tails]
   | succ j ih =>
-    have clean (t : List Nat) (ht : t ∈ tails n g j (r+step n)) : tip n r ∉ t := by
+    have clean (t : List Nat) (ht : t ∈ tails p n g j (r+step p n)) : tip p n r ∉ t := by
       intro h; have := tail_lower ht h; unfold tip spare step at *; omega
-    apply nodup_bind (ih (r+step n))
+    apply nodup_bind (ih (r+step p n))
     · intro t ht
       apply nodup_injective_map _ (fun e => List.append_cancel_left e)
       exact nodup_insertions (clean t ht)
@@ -105,9 +105,10 @@ theorem map_pieces {α β : Type} (f : α → β) (H C B : Nat → List α) (k :
   induction k <;> simp [pieces, *]
 
 /-- Each later window uses exactly a translated copy of the same rank permutation. -/
-theorem row_shift (n g r b : Nat) : (row n g r).map (b+·) = row n g (b+r) := by
-  have hx (i : Nat) : (extra n g r i).map (b+·) = extra n g (b+r) i := by
-    by_cases h : i=g <;> simp [extra,h,spare,Nat.add_assoc]
+theorem row_shift (p n g r b : Nat) : (row p n g r).map (b+·) = row p n g (b+r) := by
+  have hx (i : Nat) : (extra p n g r i).map (b+·) = extra p n g (b+r) i := by
+    simp only [extra, List.map_append]
+    split <;> split <;> simp_all [spare,List.map_add_range',Nat.add_assoc]
   simp [row, map_pieces, headRun, endRun, anchors, pair, first, last, tip, spare, hx, Nat.add_assoc]
   congr 1 <;> funext i <;> simp [headRun, endRun, pair, first, last, Nat.add_assoc]
 
@@ -119,16 +120,16 @@ def rawOrders (K m j : Nat) (p : List Nat) : List (List Nat) :=
 
 def packingCount (K m j : Nat) (p : List Nat) := (rawOrders K m j p).length
 
-theorem mem_raw {n g j : Nat} {w : List Nat} :
-    w ∈ rawOrders (span n) (overlap n) j (row n g 0) ↔ Actual n g j 0 w := by
-  have stride : span n - overlap n = step n := by simp [span]
+theorem mem_raw {p n g j : Nat} {w : List Nat} :
+    w ∈ rawOrders (span p n) (overlap n) j (row p n g 0) ↔ Actual p n g j 0 w := by
+  have stride : span p n - overlap n = step p n := by simp [span]
   simp [rawOrders, Actual, size, stride, mem_permutations, row_shift]
 
-theorem count_eq_tails {n g j : Nat} (hg : g ≤ n) (hj : 0 < j) :
-    packingCount (span n) (overlap n) j (row n g 0) = (tails n g j 0).length := by
-  let f := fun t : List Nat => front n g j 0 ++ t
-  let raw := rawOrders (span n) (overlap n) j (row n g 0)
-  let out := (tails n g j 0).map f
+theorem count_eq_tails {p n g j : Nat} (hg : g ≤ n) (hj : 0 < j) :
+    packingCount (span p n) (overlap n) j (row p n g 0) = (tails p n g j 0).length := by
+  let f := fun t : List Nat => front p n g j 0 ++ t
+  let raw := rawOrders (span p n) (overlap n) j (row p n g 0)
+  let out := (tails p n g j 0).map f
   have hd₁ : raw.Nodup := (nodup_permutations (List.nodup_range' _ (by decide))).filter _
   have hd₂ : out.Nodup := nodup_injective_map _ (fun e => List.append_cancel_left e) (nodup_tails ..)
   have eq (w : List Nat) : w ∈ raw ↔ w ∈ out := by
