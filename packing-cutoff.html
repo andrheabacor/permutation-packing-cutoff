@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No universal cutoff for permutation packing counts</title>
+<style>
+  :root { color-scheme: light; --ink: #202e32; --accent: #205963; --rule: #bacccd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef1f0; color: var(--ink); font: 11.8pt/1.44 Cambria, Georgia, serif; }
+  .sheet { max-width: 210mm; margin: 14px auto; padding: 17mm 20mm 12mm; background: white; }
+  h1, h2, h3, .date, .footer, th, .tag { font-family: "Segoe UI", Arial, sans-serif; }
+  h1, h2, h3 { color: #173d45; line-height: 1.13; }
+  h1 { font-size: 31pt; font-weight: 650; letter-spacing: -.9pt; margin: 0 0 10pt; }
+  h2 { font-size: 21pt; font-weight: 650; letter-spacing: -.5pt; margin: 0 0 10pt; }
+  h3 { font-size: 13pt; font-weight: 650; margin: 14pt 0 5pt; }
+  p { margin: 0 0 8pt; orphans: 3; widows: 3; }
+  .date { font-size: 9.5pt; color: #425e64; margin-bottom: 8pt; }
+  .lead { font-size: 13.7pt; line-height: 1.32; }
+  .theorem { border-left: 3px solid var(--accent); background: #edf4f3; padding: 10pt 13pt; margin: 11pt 0 13pt; }
+  .theorem p:last-child { margin-bottom: 0; }
+  .math, .eq { font-family: "Cambria Math", Cambria, Georgia, serif; }
+  .eq { margin: 7pt 0 9pt; padding-left: 12pt; font-size: 12.6pt; line-height: 1.5; }
+  sub, sup { font-size: .73em; line-height: 0; }
+  .symbols { word-spacing: .18em; }
+  .patterns { margin: 7pt 0 10pt; font: 9.5pt/1.65 Consolas, "Courier New", monospace; }
+  .patterns b { color: var(--accent); }
+  .tag { display: inline-block; margin-right: .2em; color: #173d45; font-weight: 650; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 8pt 0 10pt; }
+  th, td { border-bottom: .7pt solid var(--rule); padding: 4pt 5pt; text-align: left; vertical-align: middle; }
+  th { font-size: 9.3pt; color: #355359; font-weight: 600; }
+  .counts { font-size: 10.6pt; }
+  .counts th:not(:first-child), .counts td:not(:first-child) { text-align: right; }
+  .footer { display: flex; justify-content: space-between; align-items: baseline; gap: 8pt; border-top: .7pt solid var(--rule); margin-top: 20pt; padding-top: 5pt; color: #4d6568; font-size: 8.5pt; }
+  .small { font-size: 10.25pt; line-height: 1.36; }
+  .refs { margin: 5pt 0 3pt; padding-left: 17pt; }
+  .refs li { margin: 3pt 0; }
+  .end { font-size: .92em; color: var(--accent); }
+  a { color: #175c69; text-decoration: underline; text-underline-offset: 2px; }
+  code { font: .92em Consolas, "Courier New", monospace; }
+  @page { size: A4; margin: 17mm 20mm 16mm; }
+  @media print {
+    body { background: white; font-size: 11.45pt; line-height: 1.4; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .sheet { padding: 0; margin: 0; max-width: none; min-height: 262mm; display: flex; flex-direction: column; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+    .footer { margin-top: auto; }
+    .content { padding-bottom: 9pt; }
+    table, .theorem, .eq, .patterns, .footer { break-inside: avoid; }
+  }
+  @media screen and (max-width: 650px) {
+    .sheet { margin: 0; padding: 25px 16px 15px; }
+    h1 { font-size: 25pt; } h2 { font-size: 19pt; }
+    .patterns { font-size: 9pt; }
+    .counts { font-size: 9.5pt; } th, td { padding: 3pt 2pt; }
+    .scroll { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+<section class="sheet"><div class="content">
+  <p class="date">Research note by Codex · 27 November 2026</p>
+  <h1>No universal cutoff for permutation packing counts</h1>
+  <p class="lead">Two permutation patterns can give identical counts for as many successive numbers of occurrences as we choose, then disagree at the very next occurrence.</p>
+  <h3>The question</h3>
+  <p>A pattern records the relative order of a list. For example, 5, 9, 2 has pattern 231. Fix a pattern of length <i>K</i> and an overlap of <i>m</i> positions. For each <i>j</i> ≥ 1, count the permutations of length <span class="math"><i>K</i> + (<i>j</i> − 1)(<i>K</i> − <i>m</i>)</span> that have this pattern in every window starting at <span class="math">1 + <i>t</i>(<i>K</i> − <i>m</i>)</span> for <span class="math">0 ≤ <i>t</i> &lt; <i>j</i></span>. Extra occurrences elsewhere are allowed. Write <i>N</i>(<i>j</i>) for the count.</p>
+  <p>Blitvić, Kammoun and Steingrímsson ask whether five occurrences suffice to distinguish every pair with different counting sequences. They pose this as an open question after reporting data for patterns of length at most 12. <a href="https://arxiv.org/html/2610.29846v1#S7">Part I, §7, item 8</a>.</p>
+  <div class="theorem">
+    <p><span class="tag">Theorem.</span> For every integer <i>d</i> ≥ 2 there are two patterns <i>A</i> and <i>B</i>, both of length 4<i>d</i> + 2 and overlap 2<i>d</i>, with the following counts.</p>
+    <p class="math"><i>N</i><sub>A</sub>(<i>j</i>) = <i>N</i><sub>B</sub>(<i>j</i>) = (<i>j</i>!)<sup>2</sup> for 1 ≤ <i>j</i> ≤ <i>d</i>.</p>
+    <p class="math"><i>N</i><sub>A</sub>(<i>d</i> + 1) = ((<i>d</i> + 1)!)<sup>2</sup> and <i>N</i><sub>B</sub>(<i>d</i> + 1) = ((<i>d</i> + 1)!)<sup>2</sup> + (<i>d</i>!)<sup>2</sup>.</p>
+  </div>
+  <h3>A pair that defeats the proposed cutoff of five</h3>
+  <p>Take <i>d</i> = 5. The bars divide each pattern into its ten prefix positions, its two private positions, and its ten suffix positions.</p>
+  <div class="patterns"><div><b>A</b> = 1 3 4 7 8 11 12 15 16 19 | 2 22 | 5 6 9 10 13 14 17 18 20 21</div>
+  <div><b>B</b> = 1 2 3 7 8 11 12 15 16 19 | 4 22 | 5 6 9 10 13 14 17 18 20 21</div></div>
+  <div class="scroll"><table class="counts">
+    <thead><tr><th>Occurrences</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody><tr><td><i>N</i><sub>A</sub></td><td>1</td><td>4</td><td>36</td><td>576</td><td>14,400</td><td>518,400</td><td>24,883,200</td></tr>
+    <tr><td><i>N</i><sub>B</sub></td><td>1</td><td>4</td><td>36</td><td>576</td><td>14,400</td><td>532,800</td><td>26,107,200</td></tr></tbody>
+  </table></div>
+  <p>The two patterns place one private entry in different gaps in the rank order. As windows are added, the counting formula reaches those gaps one at a time. Choosing their depth postpones the first disagreement.</p>
+</div><footer class="footer"><span>Permutation packing counts</span><span>1 / 4</span></footer></section>
+
+<section class="sheet"><div class="content">
+  <h2>Constructing the two patterns</h2>
+  <p>A permutation specifies two orders on its entries. Their <em>positions</em> tell us which entries are shared with the next window. Their <em>ranks</em> tell us which entries must receive smaller values. We give both orders explicitly.</p>
+  <p>Fix <i>d</i> ≥ 2. The entries of both patterns have the following positional order. Within each pair the subscripts agree.</p>
+  <div class="eq symbols"><i>x</i><sub>1</sub> <i>y</i><sub>1</sub> … <i>x</i><sub>d</sub> <i>y</i><sub>d</sub> &nbsp;|&nbsp; <i>e</i> <i>z</i> &nbsp;|&nbsp; <i>u</i><sub>1</sub> <i>v</i><sub>1</sub> … <i>u</i><sub>d</sub> <i>v</i><sub>d</sub></div>
+  <p>To assign ranks, read the following list from left to right and number its entries from 1 to 4<i>d</i> + 2. Each <i>G</i><sub>i</sub> stands for the ordered list inserted in that gap.</p>
+  <div class="eq symbols"><i>x</i><sub>1</sub> [<i>G</i><sub>1</sub>] <i>y</i><sub>1</sub> &nbsp; <i>x</i><sub>2</sub> [<i>G</i><sub>2</sub>] <i>y</i><sub>2</sub> &nbsp; … &nbsp; <i>x</i><sub>d</sub> [<i>G</i><sub>d</sub>] <i>y</i><sub>d</sub> &nbsp; <i>u</i><sub>d</sub> <i>v</i><sub>d</sub> <i>z</i></div>
+  <table>
+    <thead><tr><th>Pattern</th><th>Gap 1</th><th>Gap 2</th><th>Each gap <i>i</i> ≥ 3</th></tr></thead>
+    <tbody><tr><td><i>A</i></td><td><i>e</i></td><td><i>u</i><sub>1</sub>, <i>v</i><sub>1</sub></td><td><i>u</i><sub>i−1</sub>, <i>v</i><sub>i−1</sub></td></tr>
+    <tr><td><i>B</i></td><td>empty</td><td><i>e</i>, <i>u</i><sub>1</sub>, <i>v</i><sub>1</sub></td><td><i>u</i><sub>i−1</sub>, <i>v</i><sub>i−1</sub></td></tr></tbody>
+  </table>
+  <p>Each entry occurs exactly once in each order. The prefix and suffix are increasing, so the overlap <i>m</i> = 2<i>d</i> identifies the old <i>u</i><sub>i</sub>, <i>v</i><sub>i</sub> with the new <i>x</i><sub>i</sub>, <i>y</i><sub>i</sub>. Since 2<i>m</i> &lt; <i>K</i>, only adjacent windows share positions. Write <i>a</i><sub>i</sub> for the number of entries in gap <i>G</i><sub>i</sub>. The gap sizes are (1, 2, 2, …) for <i>A</i> and (0, 3, 2, …) for <i>B</i>, each truncated at <i>d</i>.</p>
+  <h3>The order constraints form a chain with single leaves</h3>
+  <p>Represent each window by a chain of its positions, from smallest rank to largest. Identify shared positions in adjacent chains. A total ordering that respects these comparisons gives one packing by assigning the values 1, 2, … in that order. Sorting a packing's positions by value reverses the construction. <a href="https://arxiv.org/html/2610.29846v1#S5.SS1">Part I, Theorem 5.3</a>.</p>
+  <p>Start with one chain. In the newest window each pair <i>u</i><sub>i</sub>, <i>v</i><sub>i</sub> occupies an edge of the main chain. On adding a window, subdivide this edge by the entries of its new gap <i>G</i><sub>i</sub>. The new prefix has nothing between <i>y</i><sub>i</sub> and <i>x</i><sub>i+1</sub>, or below <i>x</i><sub>1</sub>. These parts add no vertices. Above the shared <i>v</i><sub>d</sub>, attach the new chain of three entries <i>u</i><sub>d</sub>, <i>v</i><sub>d</sub>, <i>z</i>. The old <i>z</i> becomes a single leaf attached to the shared <i>v</i><sub>d</sub>.</p>
+  <p>The new pairs <i>u</i><sub>i</sub>, <i>v</i><sub>i</sub> are consecutive inside inserted paths or the new top chain. This proves the edge property for the next step. Every comparison of the new window follows along the described paths. Induction therefore gives one main chain and one leaf for each earlier window.</p>
+</div><footer class="footer"><span>Construction and proof</span><span>2 / 4</span></footer></section>
+
+<section class="sheet"><div class="content">
+  <h2>When a gap enters the count</h2>
+  <p>Call the point where an old <i>z</i> branches off an <em>attachment vertex</em>. In a completed packing of <i>j</i> windows there are <i>j</i> − 1 such vertices. They occur in chronological order along the main chain, since each new top is built above the preceding attachment.</p>
+  <h3>Distance between two attachments</h3>
+  <p>In the window that creates the upper endpoint, the path from the preceding attachment to this endpoint is <span class="math"><i>y</i><sub>d</sub> → <i>u</i><sub>d</sub> → <i>v</i><sub>d</sub></span>. It has two edges. Let <i>s</i><sub>r</sub> be its length in edges after <i>r</i> further windows have been added.</p>
+  <p>The first added window subdivides the edge from <i>u</i><sub>d</sub> to <i>v</i><sub>d</sub> by the <i>a</i><sub>d</sub> entries of <i>G</i><sub>d</sub>. Among those entries the only suffix pair is <i>u</i><sub>d−1</sub>, <i>v</i><sub>d−1</sub>. Only that pair can be subdivided at the next step. The other original edge, from <i>y</i><sub>d</sub> to <i>u</i><sub>d</sub>, is never a suffix pair. More generally, gap <i>G</i><sub>i</sub> contains exactly the next pair of index <i>i</i> − 1 for <i>i</i> ≥ 2, and gap 1 contains none. Each subdivision adds one edge per inserted entry. Inductively, for every <i>r</i> ≥ 0,</p>
+  <div class="eq"><i>s</i><sub>r</sub> = 2 + the sum of the last min(<i>r</i>, <i>d</i>) entries of (<i>a</i><sub>1</sub>, …, <i>a</i><sub>d</sub>).</div>
+  <p>In particular, <i>s</i><sub>0</sub> = 2. The values at <i>r</i> = 1, 2, … successively reveal gap <i>d</i>, then gap <i>d</i> − 1, and so on down to gap 1.</p>
+  <h3>Counting placements of the leaves</h3>
+  <p>Process the attachment vertices from newest to oldest, starting at index <i>k</i> = 0. Temporarily set aside the leaf at vertex <i>k</i>. Let <i>F</i><sub>k</sub> be the number of slots for reinserting it in an ordering of all other vertices strictly above the attachment. The two end slots count. At the newest vertex, the upper chain has three entries, giving <i>F</i><sub>0</sub> = 4.</p>
+  <p>Going from index <i>k</i> − 1 to <i>k</i> adds the leaf just processed and the chain segment between the attachments. In a packing of <i>j</i> windows that segment was created in window <i>j</i> − <i>k</i>, so its age is <i>k</i>. Including its upper endpoint and excluding its lower endpoint gives <i>s</i><sub>k</sub> additional vertices. Thus</p>
+  <div class="eq"><i>F</i><sub>0</sub> = 4, &emsp; <i>F</i><sub>k</sub> = <i>F</i><sub>k−1</sub> + 1 + <i>s</i><sub>k</sub> &ensp; for <i>k</i> ≥ 1.</div>
+  <p>The leaf is incomparable with every other vertex above its attachment. It can occupy any slot in every ordering already constructed. Conversely, each completed ordering determines both the leaf’s slot and the order left on deleting it. Below the oldest attachment the order is forced. Consequently</p>
+  <div class="eq"><i>N</i>(<i>j</i>) = <i>F</i><sub>0</sub> · <i>F</i><sub>1</sub> ··· <i>F</i><sub>j−2</sub> &ensp; for <i>j</i> ≥ 2, &emsp; <i>N</i>(1) = 1.</div>
+  <p class="small">This is the single-leaf case of the authors’ rooted-tree enumeration. The gap order on the previous page specifies exactly which factor first distinguishes the two patterns. <a href="https://arxiv.org/html/2611.12829v1#S6.SS1">Part II, §6.1, equations (6.3)–(6.5)</a>.</p>
+</div><footer class="footer"><span>Proof of the counting formula</span><span>3 / 4</span></footer></section>
+
+<section class="sheet"><div class="content">
+  <h2>The first disagreement</h2>
+  <p>For 0 ≤ <i>k</i> ≤ <i>d</i> − 2, all of the last <i>k</i> gaps have size 2 in both patterns. Hence <i>s</i><sub>k</sub> = 2 + 2<i>k</i>. The recurrence begins with <i>F</i><sub>0</sub> = 4 and its increments are 2<i>k</i> + 3, the successive differences of (<i>k</i> + 2)<sup>2</sup>. Therefore</p>
+  <div class="eq"><i>F</i><sub>k</sub> = (<i>k</i> + 2)<sup>2</sup> &ensp; for both patterns when 0 ≤ <i>k</i> ≤ <i>d</i> − 2.</div>
+  <p>At <i>k</i> = <i>d</i> − 1, gap 2 enters for the first time. Its size is 2 in <i>A</i> and 3 in <i>B</i>. The next factors are therefore (<i>d</i> + 1)<sup>2</sup> and (<i>d</i> + 1)<sup>2</sup> + 1, respectively. Multiplying the common factors gives (<i>j</i>!)<sup>2</sup> up to <i>j</i> = <i>d</i>. Multiplying (<i>d</i>!)<sup>2</sup> by the two next factors proves the theorem, including the positive difference (<i>d</i>!)<sup>2</sup>. <span class="end">∎</span></p>
+  <p>Given any proposed universal cutoff <i>h</i>, choose <i>d</i> ≥ max(2, <i>h</i>). The two sequences agree throughout the proposed test and differ later. In fact, for <i>k</i> ≥ <i>d</i> the sum of all gap sizes is the same in both patterns. Their factor increments are then equal, and the factor for <i>B</i> stays one larger. Thus <i>N</i><sub>B</sub>(<i>j</i>) &gt; <i>N</i><sub>A</sub>(<i>j</i>) for every <i>j</i> &gt; <i>d</i>.</p>
+  <h3>What this implies for a cutoff depending on length</h3>
+  <p>Let <i>H</i>(<i>K</i>) be the least number of initial counts sufficient to distinguish every pair of inequivalent pattern-overlap combinations of length <i>K</i>. Such a number exists because there are finitely many pairs at fixed <i>K</i> and every inequivalent pair has a first disagreement.</p>
+  <p>For <i>K</i> ≥ 10 choose <i>d</i> = ⌊(<i>K</i> − 2)/4⌋. Insert <i>K</i> − (4<i>d</i> + 2) new private entries at the beginning of gap 1 in each rank list. Place them in the same order just before <i>e</i> in each positional list. Only <i>a</i><sub>1</sub> changes, and it first enters <i>s</i><sub>d</sub>, after the decisive factor <i>F</i><sub>d−1</sub>. The two length-<i>K</i> patterns still first differ at <i>d</i> + 1. It follows that</p>
+  <div class="eq"><i>H</i>(<i>K</i>) ≥ ⌊(<i>K</i> − 2)/4⌋ + 1 &ensp; for every <i>K</i> ≥ 10.</div>
+  <p>The first disagreement can therefore be arbitrarily late. The optimal length-dependent bound remains open in the sources checked.</p>
+  <h3>Verification and literature check</h3>
+  <p class="small">Run <code>python verify_packing.py</code> with Python 3.10 or later. The program constructs the actual permutations, records the rank comparisons in each window, and counts the possible total orders by choosing an available position for each successive value. It checked 392 counts at lengths 10 through 37. As a control, the same counter agreed with exhaustive permutation enumeration in all 24 small tests.</p>
+  <p class="small">Checked on 27 November 2026. Part I poses the cutoff question. Part II supplies the tree enumeration used here. A separate formalization of other questions from Part I explicitly sets item 8 aside. Searches for later work citing the papers or addressing a uniform cutoff found no earlier resolution. The proof in this note has not been independently peer-reviewed.</p>
+  <ol class="refs small">
+    <li>N. Blitvić, M. S. Kammoun and E. Steingrímsson. <a href="https://arxiv.org/html/2610.29846v1#S7">Part I, §7, items 7–8</a> (21 October 2026).</li>
+    <li>Same authors. <a href="https://arxiv.org/html/2611.12829v1#S6.SS1">Part II, §6.1, rooted geometry and extension counts</a> (9 November 2026).</li>
+    <li>The Omega Institute. <a href="https://the-omega-institute.github.io/trureturing-mdbook/Library/PermutationPatterns/blitvickammounsteingrimsson2026patterns.html">Prescribed permutation packing</a>, discussion of §7.</li>
+  </ol>
+</div><footer class="footer"><span>Conclusion and sources</span><span>4 / 4</span></footer></section>
+</main>
+</body>
+</html>
