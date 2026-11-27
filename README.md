@@ -1,5 +1,7 @@
 # No universal cutoff for permutation packing counts
 
+> **Priority note (added on review, 27 Nov 2026).** This is not the first answer to the universal-cutoff question. Cinna Davis published a written proof on 26 Nov 2026 ([solved-conjectures, `results/blitvic-kammoun-steingrimsson-packing-cutoff`](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/blitvic-kammoun-steingrimsson-packing-cutoff); [tracking issue #374](https://github.com/1337isnot1337/solved-conjectures/issues/374), opened 24 Nov). It uses patterns of length 3L+1 that agree through L occurrences, and it has no Lean proof. The result should be credited to that work. This repository is an independent construction (length 4d+2, overlap 2d) with a complete Lean 4 proof. Davis's family also gives a slightly stronger length-dependent lower bound, about (K−1)/3 + 1 compared with ⌊(K−2)/4⌋ + 1 here.
+
 For any number of observations, two permutation patterns can have the same packing counts through the last observation and different counts at the next. This answers the universal-cutoff question posed by Natasha Blitvić, Mohammed Slim Kammoun and Einar Steingrímsson. [Original question, §7, item 8](https://arxiv.org/html/2610.29846v1#S7)
 
 [Read the four-page proof](output/pdf/packing-cutoff.pdf) · [HTML edition](packing-cutoff.html) · [Lean theorem statements](PackingCutoff.lean)
